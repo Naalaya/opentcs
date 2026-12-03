@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: The openTCS Authors
+# SPDX-License-Identifier: CC0-1.0
+
+services:
+  opentcs-kernel:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: opentcs-kernel:local
+    container_name: opentcs-kernel
+    restart: unless-stopped
+    user: "1000:1000"
+    ports:
+      - "1099:1099"
+      - "55000-55010:55000-55010"
+      - "55300:55300"
+      - "55200:55200"
+    volumes:
+      - ./runtime/config/opentcs-kernel.properties:/opt/opentcs/config/opentcs-kernel.properties:ro
+      - ./runtime/data:/opt/opentcs/data
+      - ./runtime/log:/opt/opentcs/log

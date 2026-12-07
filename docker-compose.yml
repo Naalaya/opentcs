@@ -17,5 +17,6 @@ services:
       - "55200:55200"
     volumes:
       - ./runtime/config/opentcs-kernel.properties:/opt/opentcs/config/opentcs-kernel.properties:ro
+      - ./runtime/config/webapi-v8-users.properties:/opt/opentcs/config/webapi-v8-users.properties:ro
       - ./runtime/data:/opt/opentcs/data
       - ./runtime/log:/opt/opentcs/log

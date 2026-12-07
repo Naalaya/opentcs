@@ -108,6 +108,46 @@ tasks.register('bundleOpenApiSpecPreviewFiles', GenerateTask) {
 }
 generateSwaggerUIServicewebapipreview.dependsOn bundleOpenApiSpecPreviewFiles
 
+tasks.register('enableSwaggerUICredentials') {
+  outputs.upToDateWhen { false }
+
+  doLast {
+    [webApiStableDir, webApiPreviewDir].each { dir ->
+      def indexFile = new File(dir, 'index.html')
+      if (!indexFile.isFile()) {
+        return
+      }
+
+      def contents = indexFile.getText('UTF-8')
+      if (contents.contains('withCredentials')) {
+        return
+      }
+
+      def patched = contents.replaceFirst(
+          /SwaggerUIBundle\(\{/,
+          'SwaggerUIBundle({\n      withCredentials: true,'
+      )
+      if (patched == contents) {
+        throw new GradleException("Could not enable credentialed requests in ${indexFile}")
+      }
+
+      indexFile.setText(patched, 'UTF-8')
+      logger.lifecycle("Enabled credentialed requests in ${indexFile}")
+    }
+  }
+}
+
+[tasks.named('generateSwaggerUIServicewebapistable'),
+ tasks.named('generateSwaggerUIServicewebapipreview')].each { generateTask ->
+  generateTask.configure {
+    finalizedBy 'enableSwaggerUICredentials'
+  }
+}
+
+tasks.named('renderDocs').configure {
+  dependsOn 'enableSwaggerUICredentials'
+}
+
 distTar {
   enabled = false
   dependsOn renderDocs
